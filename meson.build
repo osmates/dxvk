@@ -133,7 +133,15 @@ if platform == 'windows'
 
   dxvk_name_prefix = ''
   compiler_args += ['-DDXVK_WSI_WIN32']
+
+  if get_option('umd')
+    compiler_args += ['-DDXVK_BUILD_UMD']
+  endif
 else
+  if get_option('umd')
+    error('umd needs a Windows target')
+  endif
+
   dxvk_abi_version = '0'
   dxvk_version_raw = meson.project_version().strip('v').split('.')
   dxvk_version = [ dxvk_version_raw[0] ]
