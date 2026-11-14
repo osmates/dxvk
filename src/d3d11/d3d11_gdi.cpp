@@ -16,6 +16,10 @@ namespace dxvk {
     m_hdc         (nullptr),
     m_hbitmap     (nullptr),
     m_acquired    (false) {
+#ifdef DXVK_BUILD_UMD
+    // The D3D runtime above a user-mode driver does GDI interop itself
+    Logger::warn("D3D11GDISurface: GDI interop not supported in UMD");
+#else
     // Allocate memory for the bitmap
     auto tex = GetCommonTexture(m_resource)->Desc();
     m_data.resize(tex->Width * tex->Height);
@@ -37,6 +41,7 @@ namespace dxvk {
     
     m_hdc     = desc.hDc;
     m_hbitmap = desc.hBitmap;
+#endif
   }
 
 
@@ -44,10 +49,12 @@ namespace dxvk {
     if (m_readback)
       m_readback->Release();
 
+#ifndef DXVK_BUILD_UMD
     D3DKMT_DESTROYDCFROMMEMORY desc;
     desc.hDc     = m_hdc;
     desc.hBitmap = m_hbitmap;
     D3DKMTDestroyDCFromMemory(&desc);
+#endif
   }
 
   
@@ -57,6 +64,9 @@ namespace dxvk {
     
     *phdc = nullptr;
 
+#ifdef DXVK_BUILD_UMD
+    return DXGI_ERROR_UNSUPPORTED;
+#else
     if (m_acquired)
       return DXGI_ERROR_INVALID_CALL;
     
@@ -97,6 +107,7 @@ namespace dxvk {
     m_acquired = true;
     *phdc      = m_hdc;
     return S_OK;
+#endif
   }
 
   
