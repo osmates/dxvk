@@ -79,6 +79,22 @@ else
   d3d11_dxgi_deps = [ dxgi_dep ]
 endif
 
+if get_option('umd')
+  # A driver links D3D11 in: the DXGI library already has dxgi_format.cpp, and the driver's
+  # .def exports nothing of D3D11.
+  d3d11_umd_lib = static_library('d3d11_umd', d3d11_src + d3d10_src,
+      glsl_generator.process(d3d11_shaders),
+    dependencies        : [ dxgi_dep, dxvk_dep, dxbc_spirv_dep ],
+    include_directories : dxvk_include_path,
+  )
+
+  d3d11_dep = declare_dependency(
+    link_with           : [ d3d11_umd_lib, dxgi_umd_lib ],
+    include_directories : [ dxvk_include_path ],
+  )
+  subdir_done()
+endif
+
 d3d11_dll = shared_library(dxvk_name_prefix+'d3d11', dxgi_common_src + d3d11_src + d3d10_src,
     glsl_generator.process(d3d11_shaders), d3d11_res,
   dependencies        : d3d11_dxgi_deps + [ dxvk_dep, dxbc_spirv_dep ],
