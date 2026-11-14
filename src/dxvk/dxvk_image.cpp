@@ -9,6 +9,9 @@ namespace dxvk {
             uint64_t        initialValue,
             bool            ntShared)
   : m_vkd(device->vkd()) {
+#ifdef DXVK_BUILD_UMD
+    throw DxvkError("DxvkKeyedMutex: Not supported in UMD");
+#else
     DxvkFenceCreateInfo fenceInfo;
     fenceInfo.initialValue = 0;
     fenceInfo.sharedType = ntShared
@@ -26,6 +29,7 @@ namespace dxvk {
 
     m_kmtLocal = create.hKeyedMutex;
     m_kmtGlobal = create.hSharedHandle;
+#endif
   }
 
 
@@ -44,15 +48,20 @@ namespace dxvk {
 
     
   DxvkKeyedMutex::~DxvkKeyedMutex() {
+#ifndef DXVK_BUILD_UMD
     if (m_kmtLocal) {
       D3DKMT_DESTROYKEYEDMUTEX destroy = { };
       destroy.hKeyedMutex = m_kmtLocal;
       D3DKMTDestroyKeyedMutex(&destroy);
     }
+#endif
   }
 
 
   HRESULT DxvkKeyedMutex::AcquireSync(UINT64 key, DWORD  milliseconds) {
+#ifdef DXVK_BUILD_UMD
+    return E_FAIL;
+#else
     if (m_owned.load(std::memory_order_acquire))
       return DXGI_ERROR_INVALID_CALL;
 
@@ -86,10 +95,14 @@ namespace dxvk {
     m_fenceValue = acquire.FenceValue;
     m_owned.store(true, std::memory_order_release);
     return S_OK;
+#endif
   }
 
 
   HRESULT DxvkKeyedMutex::ReleaseSync(UINT64 key) {
+#ifdef DXVK_BUILD_UMD
+    return E_FAIL;
+#else
     if (!m_owned.load(std::memory_order_acquire))
       return DXGI_ERROR_INVALID_CALL;
 
@@ -114,6 +127,7 @@ namespace dxvk {
 
     m_owned.store(false, std::memory_order_release);
     return S_OK;
+#endif
   }
 
 

@@ -73,6 +73,10 @@ namespace dxvk {
     if (!(m_flags & D3D11_FENCE_FLAG_SHARED))
       return E_INVALIDARG;
 
+#ifdef DXVK_BUILD_UMD
+    Logger::warn("D3D11Fence::CreateSharedHandle: Not supported in UMD");
+    return E_NOTIMPL;
+#else
     OBJECT_ATTRIBUTES attr = { };
     attr.Length = sizeof(attr);
     attr.SecurityDescriptor = const_cast<SECURITY_ATTRIBUTES*>(pAttributes);
@@ -112,6 +116,7 @@ namespace dxvk {
 
     *pHandle = sharedHandle;
     return S_OK;
+#endif
   }
 
 

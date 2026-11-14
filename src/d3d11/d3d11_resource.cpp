@@ -81,6 +81,11 @@ namespace dxvk {
   HRESULT STDMETHODCALLTYPE D3D11DXGIKeyedMutex::AcquireSync(
           UINT64                  Key,
           DWORD                   dwMilliseconds) {
+#ifdef DXVK_BUILD_UMD
+    if (!std::exchange(m_warned, true))
+      Logger::err("D3D11DXGIKeyedMutex::AcquireSync: Not supported in UMD");
+    return E_FAIL;
+#else
     D3D11CommonTexture* texture = GetCommonTexture(m_resource);
     Rc<DxvkDevice> dxvkDevice = m_device->GetDXVKDevice();
 
@@ -107,10 +112,14 @@ namespace dxvk {
       case VK_TIMEOUT: return WAIT_TIMEOUT;
       default:         return DXGI_ERROR_INVALID_CALL;
     }
+#endif
   }
 
   HRESULT STDMETHODCALLTYPE D3D11DXGIKeyedMutex::ReleaseSync(
           UINT64                  Key) {
+#ifdef DXVK_BUILD_UMD
+    return E_FAIL;
+#else
     D3D11CommonTexture* texture = GetCommonTexture(m_resource);
     Rc<DxvkDevice> dxvkDevice = m_device->GetDXVKDevice();
 
@@ -141,6 +150,7 @@ namespace dxvk {
       dxvkDevice->handle(), texture->GetImage()->getMemoryInfo().memory, Key);
 
     return vr == VK_SUCCESS ? S_OK : DXGI_ERROR_INVALID_CALL;
+#endif
   }
 
   D3D11DXGIResource::D3D11DXGIResource(
@@ -301,6 +311,10 @@ namespace dxvk {
         !(texture->Desc()->MiscFlags & D3D11_RESOURCE_MISC_SHARED_NTHANDLE))
       return E_INVALIDARG;
 
+#ifdef DXVK_BUILD_UMD
+    Logger::warn("D3D11DXGIResource::CreateSharedHandle: Not supported in UMD");
+    return E_NOTIMPL;
+#else
     OBJECT_ATTRIBUTES attr = { };
     attr.Length = sizeof(attr);
     attr.SecurityDescriptor = const_cast<SECURITY_ATTRIBUTES*>(pAttributes);
@@ -343,6 +357,7 @@ namespace dxvk {
 
     *pHandle = handle;
     return S_OK;
+#endif
   }
 
 
