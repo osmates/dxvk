@@ -82,7 +82,7 @@ endif
 if get_option('umd')
   # A driver links D3D11 in: the DXGI library already has dxgi_format.cpp, and the driver's
   # .def exports nothing of D3D11.
-  d3d11_umd_lib = static_library('d3d11_umd', d3d11_src + d3d10_src,
+  d3d11_umd_lib = static_library('d3d11_umd', d3d11_src + d3d10_src + [ 'd3d11_umd.cpp' ],
       glsl_generator.process(d3d11_shaders),
     dependencies        : [ dxgi_dep, dxvk_dep, dxbc_spirv_dep ],
     include_directories : dxvk_include_path,

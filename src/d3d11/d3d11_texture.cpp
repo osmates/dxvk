@@ -167,6 +167,13 @@ namespace dxvk {
     // only supported with linear tiling on most GPUs
     if (!CheckImageSupport(&imageInfo, VK_IMAGE_TILING_OPTIMAL))
       imageInfo.tiling = VK_IMAGE_TILING_LINEAR;
+
+#ifdef DXVK_BUILD_UMD
+    // Only DXVKUmdCreateTexture2D makes a row-major texture with bind flags:
+    // a scanout surface, which the display reads row by row.
+    if (m_desc.TextureLayout == D3D11_TEXTURE_LAYOUT_ROW_MAJOR && m_desc.BindFlags)
+      imageInfo.tiling = VK_IMAGE_TILING_LINEAR;
+#endif
     
     // Determine map mode based on our findings
     VkMemoryPropertyFlags memoryProperties = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
