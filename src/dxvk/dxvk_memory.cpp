@@ -411,7 +411,7 @@ namespace dxvk {
       }
       CloseHandle(sharedHandle);
     }
-#else
+#elif !defined(DXVK_BUILD_UMD)
     Logger::warn("DxvkResourceAllocation::initKmtHandles: Not implemented on this platform");
 #endif
   }
