@@ -88,7 +88,11 @@ dxvk_src = [
   'hud/dxvk_hud_renderer.cpp',
 ]
 
-if platform == 'windows'
+if get_option('umd')
+  dxvk_src += [
+    'dxvk_umd_exts.cpp',
+  ]
+elif platform == 'windows'
   dxvk_src += [
     'dxvk_openvr.cpp',
     'dxvk_openxr.cpp',

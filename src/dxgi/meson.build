@@ -5,12 +5,16 @@ dxgi_src = [
   'dxgi_enums.cpp',
   'dxgi_factory.cpp',
   'dxgi_format.cpp',
-  'dxgi_main.cpp',
   'dxgi_monitor.cpp',
   'dxgi_options.cpp',
   'dxgi_output.cpp',
   'dxgi_surface.cpp',
   'dxgi_swapchain.cpp',
+]
+
+# The DLL entry points.
+dxgi_main_src = [
+  'dxgi_main.cpp',
 ]
 
 dxgi_ld_args      = []
@@ -24,7 +28,21 @@ else
   dxgi_link_depends += files('dxgi.sym')
 endif
 
-dxgi_dll = shared_library(dxvk_name_prefix+'dxgi', dxgi_src, dxgi_res,
+if get_option('umd')
+  # A driver links DXGI in and exports nothing of it: no dxgi_main.cpp, no .def.
+  dxgi_umd_lib = static_library('dxgi_umd', dxgi_src,
+    dependencies        : [ dxvk_dep, dxgi_extra_dep ],
+    include_directories : dxvk_include_path,
+  )
+
+  dxgi_dep = declare_dependency(
+    link_with           : [ dxgi_umd_lib ],
+    include_directories : [ dxvk_include_path ],
+  )
+  subdir_done()
+endif
+
+dxgi_dll = shared_library(dxvk_name_prefix+'dxgi', dxgi_src + dxgi_main_src, dxgi_res,
   dependencies        : [ dxvk_dep, dxgi_extra_dep ],
   include_directories : dxvk_include_path,
   install             : true,
