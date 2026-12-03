@@ -633,6 +633,18 @@ namespace dxvk {
     if (sharingInfo.mode == DxvkSharedHandleMode::None)
       return false;
 
+#ifdef DXVK_BUILD_UMD
+    // The D3D runtime shares the resource, not a Win32 handle.
+    if (!device->features().khrExternalMemoryWin32) {
+      if (createInfo.flags & VK_IMAGE_CREATE_SPARSE_BINDING_BIT) {
+        Logger::err("Failed to create shared resource: Sharing sparse resources not supported");
+        return false;
+      }
+
+      return true;
+    }
+#endif
+
     if (!device->features().khrExternalMemoryWin32) {
       Logger::err("Failed to create shared resource: VK_KHR_EXTERNAL_MEMORY_WIN32 not supported");
       return false;
