@@ -434,6 +434,14 @@ namespace dxvk {
       return m_initializer->InitShaderIcb(pShader, IcbSize, pIcbData);
     }
 
+#ifdef DXVK_BUILD_UMD
+    void InitUmdTexture(
+            D3D11CommonTexture*         pTexture,
+      const D3D11_SUBRESOURCE_DATA*     pInitialData) {
+      m_initializer->InitTexture(pTexture, pInitialData);
+    }
+#endif
+
     VkPipelineStageFlags GetEnabledShaderStages() const {
       return m_dxvkDevice->getShaderPipelineStages();
     }
